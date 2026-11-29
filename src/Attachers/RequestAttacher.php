@@ -12,7 +12,7 @@ use Sunnysideup\SentryMadeEasy\Api\SentryConfig;
 
 class RequestAttacher implements Attacher
 {
-    private const HEADERS = [
+    private const array HEADERS = [
         'Accept',
         'Accept-Encoding',
         'Accept-Language',
@@ -29,9 +29,9 @@ class RequestAttacher implements Attacher
 
     public function attach(Event $event, EventHint $eventHint): void
     {
-        $request = (new RequestFetcher())->fetchRequest();
+        $request = new RequestFetcher()->fetchRequest();
 
-        if ($request !== null) {
+        if ($request instanceof ServerRequestInterface) {
             $headers = [];
             foreach (self::HEADERS as $header) {
                 if ($request->hasHeader($header)) {

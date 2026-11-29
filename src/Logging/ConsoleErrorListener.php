@@ -14,9 +14,9 @@ use Symfony\Component\Console\Input\InputInterface;
  */
 class ConsoleErrorListener
 {
-    private const COMMAND_PREFIXES = ['dev/', 'tasks'];
+    private const array COMMAND_PREFIXES = ['dev/', 'tasks'];
 
-    public function __construct(private LoggerInterface $logger)
+    public function __construct(private readonly LoggerInterface $logger)
     {
     }
 

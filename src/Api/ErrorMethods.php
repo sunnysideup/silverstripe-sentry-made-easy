@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Sunnysideup\SentryMadeEasy\Api;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
+use Deprecated;
 use DateTime;
 use SilverStripe\ORM\DB;
 
@@ -26,8 +30,8 @@ class ErrorMethods
 
     public static function exception(): never
     {
-        $datetime = (new \DateTimeImmutable('now', new \DateTimeZone('Pacific/Auckland')))->format('Y-m-d H:i:s');
-        throw new \Exception("I am testing at " . $datetime);
+        $datetime = new DateTimeImmutable('now', new DateTimeZone('Pacific/Auckland'))->format('Y-m-d H:i:s');
+        throw new Exception("I am testing at " . $datetime);
     }
 
     public static function databaseError(): void
@@ -47,7 +51,7 @@ class ErrorMethods
         $fn("I ain't DateTime");
     }
 
-    #[\Deprecated(message: 'I warn you deprecated')]
+    #[Deprecated(message: 'I warn you deprecated')]
     public static function deprecatedWarning(): void
     {
     }
