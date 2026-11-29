@@ -13,7 +13,7 @@ use Throwable;
 class ExceptionAttacher implements Attacher
 {
     /** @var list<ContextProvider> */
-    private array $contextProviders;
+    private readonly array $contextProviders;
 
     /**
      * @param list<ContextProvider>|null $contextProviders Null uses the default providers.

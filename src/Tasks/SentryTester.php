@@ -112,7 +112,7 @@ class SentryTester extends BuildTask
             if (count($logger->getHandlers()) > 0) {
                 $output->writeln('Attached handlers:');
                 foreach ($logger->getHandlers() as $handler) {
-                    $output->writeln('- ' . get_class($handler));
+                    $output->writeln('- ' . $handler::class);
                 }
             } else {
                 $output->writeln('Attached handlers: (none)');
@@ -127,6 +127,7 @@ class SentryTester extends BuildTask
     {
         $output->writeln('Choose a test below. Each test intentionally triggers an error for Sentry reporting.');
         $output->writeForHtml('<ul>');
+
         $taskUrl = Controller::join_links(Director::baseURL(), 'dev/tasks', static::getNameWithoutNamespace());
 
         foreach (ErrorMethods::getMethods() as $method) {

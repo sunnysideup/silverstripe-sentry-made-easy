@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\SentryMadeEasy;
 
+use Sentry\Dsn;
 use InvalidArgumentException;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
@@ -33,7 +34,7 @@ class SentryHandler extends AbstractProcessingHandler
     private ?HubInterface $hub = null;
 
     /** @var list<Attacher> */
-    private array $attachers;
+    private readonly array $attachers;
 
     /**
      * @return list<Attacher>
@@ -78,7 +79,7 @@ class SentryHandler extends AbstractProcessingHandler
         try {
             $client = ClientBuilder::create($options)->getClient();
             // extra checks for dsn
-            if ($client->getOptions()->getDsn() === null) {
+            if (!$client->getOptions()->getDsn() instanceof Dsn) {
                 return;
             }
 
@@ -90,7 +91,7 @@ class SentryHandler extends AbstractProcessingHandler
 
     protected function write(LogRecord $record): void
     {
-        if ($this->hub === null) {
+        if (!$this->hub instanceof HubInterface) {
             return;
         }
 

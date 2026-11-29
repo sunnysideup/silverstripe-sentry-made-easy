@@ -20,7 +20,7 @@ class ServerInfoAttacher implements Attacher
      *
      * @var array<string, string>
      */
-    private const PACKAGES = [
+    private const array PACKAGES = [
         'silverstripe' => 'silverstripe/framework',
         'sentry' => 'sentry/sentry',
     ];
