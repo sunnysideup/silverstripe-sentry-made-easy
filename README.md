@@ -10,11 +10,7 @@
 
 ## Documentation
 
-
-
  * [Developer Docs](docs/en/INDEX.md)
- * [User Guide](docs/en/userguide.md)
- * [API Docs](http://docs.ssmods.com/sunnysideup/sentry-made-easy/classes.xhtml)
 
 
 ## Requirements
@@ -40,19 +36,13 @@ composer require sunnysideup/sentry-made-easy
 
 ### Configuration
 
+Just set the `SS_SENTRY_DSN` variable to your DSN in the `.env` file:
 
+```env
+SS_SENTRY_DSN="https://your-key@your-host.ingest.sentry.io/your-project-id"
+```
 
-In the `_config` folder you will find the `sentry-made-easy.yml.example`
-file that shows options for the configuration of this module.
-
-We recommend that you:
-
-  1. copy these `sentry-made-easy.yml.example` files into your
-`app/_config` folder (where available - otherwise search for `private static $` in the module to see what can be configured)
-  2. remove the .example extension,
-  3. delete the lines you do not care about, and
-  4. adjust the configurations that you would like to use.
-
+For more information, see [the document](docs/en/INDEX.md).
 
 ## Contributing
 
