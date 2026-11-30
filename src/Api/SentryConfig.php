@@ -10,6 +10,7 @@ use Psr\Log\LoggerInterface;
 use Sentry\Dsn;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Kernel;
 use Sunnysideup\SentryMadeEasy\SentryHandler;
 
 class SentryConfig
@@ -54,9 +55,9 @@ class SentryConfig
             return $environment;
         }
 
-        $environment = Environment::getEnv('SS_ENVIRONMENT_TYPE') ?: 'dev';
-        if ($environment === 'test') {
-            return SentryEnvironmentDetector::detect() ?? 'test';
+        $environment = Injector::inst()->get(Kernel::class)->getEnvironment();
+        if ($environment === Kernel::TEST) {
+            return SentryEnvironmentDetector::detect() ?? Kernel::TEST;
         }
 
         return $environment;

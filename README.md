@@ -1,5 +1,5 @@
 # Silverstripe Sentry made easy module
-[![Build Status](https://travis-ci.org/sunnysideup/silverstripe-sentry-made-easy.svg?branch=master)](https://travis-ci.org/sunnysideup/silverstripe-sentry-made-easy)
+[![Tests](https://github.com/sunnysideup/silverstripe-sentry-made-easy/actions/workflows/tests.yml/badge.svg)](https://github.com/sunnysideup/silverstripe-sentry-made-easy/actions/workflows/tests.yml)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/sunnysideup/silverstripe-sentry-made-easy/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/sunnysideup/silverstripe-sentry-made-easy/?branch=master)
 [![codecov.io](https://codecov.io/github/sunnysideup/silverstripe-sentry-made-easy/coverage.svg?branch=master)](https://codecov.io/github/sunnysideup/silverstripe-sentry-made-easy?branch=master)
 

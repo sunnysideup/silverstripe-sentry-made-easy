@@ -25,6 +25,5 @@ If `SS_SENTRY_ENVIRONMENT` is not set and `SS_ENVIRONMENT_TYPE` is `test`, the e
 SS_SENTRY_DSN="https://your-key@your-host.ingest.sentry.io/your-project-id"
 SS_SENTRY_ENVIRONMENT="production"
 SS_SENTRY_RELEASE="1.0.0"
-SS_ENVIRONMENT_TYPE="live"
 SS_SENTRY_INCLUDE_SENSITIVE_DATA="false"
 ```
