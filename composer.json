@@ -14,8 +14,7 @@
     "Sentry Error Logging"
   ],
   "require": {
-    "php": "^8.4",
-    "silverstripe/framework": "^6.0",
+    "silverstripe/framework": "^6.3.10",
     "sentry/sentry": "^4"
   },
   "minimum-stability": "dev",
