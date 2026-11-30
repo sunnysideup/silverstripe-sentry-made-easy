@@ -13,7 +13,7 @@ class GitInfoAttacher implements Attacher
     public function attach(Event $event, EventHint $eventHint): void
     {
         try {
-            $sha = self::getGitHeadCommitHash(BASE_PATH);
+            $sha = $this->getGitHeadCommitHash(BASE_PATH);
             if ((string) $sha === '') {
                 return;
             }
@@ -31,7 +31,7 @@ class GitInfoAttacher implements Attacher
         // nothing to do
     }
 
-    private static function getGitHeadCommitHash(string $repoDir): ?string
+    private function getGitHeadCommitHash(string $repoDir): ?string
     {
         $gitDir = rtrim($repoDir, '/\\') . DIRECTORY_SEPARATOR . '.git';
         $headFile = $gitDir . DIRECTORY_SEPARATOR . 'HEAD';
