@@ -14,3 +14,4 @@ coverage/
 
 composer.lock
 public/
+.agents/
