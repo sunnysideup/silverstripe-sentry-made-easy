@@ -1,4 +1,4 @@
-name: Tests
+name: PHPUnit Test
 
 on:
   push:
@@ -10,8 +10,12 @@ permissions:
 
 jobs:
   phpunit:
-    name: PHPUnit (PHP 8.4)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-ver: ['8.3', '8.4']
+    name: PHPUnit (PHP ${{ matrix.php-ver }})
+
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -20,7 +24,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php-ver }}
           extensions: ctype, curl, dom, fileinfo, intl, mbstring, simplexml, tokenizer, xml, xmlwriter
           coverage: none
           tools: composer:v2

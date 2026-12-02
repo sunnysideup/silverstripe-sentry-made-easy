@@ -29,7 +29,7 @@ class RequestAttacher implements Attacher
 
     public function attach(Event $event, EventHint $eventHint): void
     {
-        $request = new RequestFetcher()->fetchRequest();
+        $request = (new RequestFetcher())->fetchRequest();
 
         if ($request instanceof ServerRequestInterface) {
             $headers = [];

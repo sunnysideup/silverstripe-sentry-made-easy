@@ -1,0 +1,66 @@
+name: Silverstripe 6 Build Test
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-ver: ['8.3', '8.4']
+        env: [dev, test, live]
+    name: PHP ${{ matrix.php-ver }} > SS ${{ matrix.env }}
+
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: pass
+          MARIADB_DATABASE: testdb
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=2s --health-timeout=2s --health-retries=15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: module
+
+      - name: Set up PHP ${{ matrix.php-ver }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-ver }}
+          extensions: pdo_mysql, mysqli, intl, gd, mbstring, curl, zip, dom, fileinfo, xml, simplexml
+          ini-values: memory_limit=512M
+          coverage: none
+
+      - name: Create Silverstripe project
+        run: |
+          echo "::group::Composer create-project"
+          composer create-project --no-interaction "silverstripe/installer:^6" app-test
+          echo "::endgroup::"
+          echo "::group::Generate .env"
+          cd app-test
+          ss_ver=$(composer show --locked --format=json silverstripe/framework 2>/dev/null | jq -r '.versions[0]')
+          echo "Silverstripe: $ss_ver"
+          echo 'SS_ENVIRONMENT_TYPE="${{ matrix.env }}"'  | tee .env
+          echo 'SS_DATABASE_CLASS="MySQLDatabase"'        | tee -a .env
+          echo 'SS_DATABASE_SERVER="127.0.0.1"'           | tee -a .env
+          echo 'SS_DATABASE_USERNAME="root"'              | tee -a .env
+          echo 'SS_DATABASE_PASSWORD="pass"'              | tee -a .env
+          echo 'SS_DATABASE_NAME="testdb"'                | tee -a .env
+          echo "::endgroup::"
+
+      - name: Install local module
+        working-directory: app-test
+        run: |
+          ss_module_name=$(jq -r '.name' ../module/composer.json)
+          echo "Module name: $ss_module_name"
+          composer config --no-interaction repositories.local-module '{"type": "path", "url": "../module", "options": {"symlink": true}}'
+          composer require --no-interaction "${ss_module_name}:@dev"
+
+      - name: Run sake db:build
+        working-directory: app-test
+        run: vendor/bin/sake db:build --flush

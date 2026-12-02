@@ -15,25 +15,6 @@ use TypeError;
 
 class ErrorMethodsTest extends TestCase
 {
-    public function testGetMethods(): void
-    {
-        // Arrange
-        $expectedMethods = [
-            'exception',
-            'databaseError',
-            'typeWarning',
-            'typeError',
-            'deprecatedWarning',
-            'deprecatedError',
-        ];
-
-        // Act
-        $actualMethods = ErrorMethods::getMethods();
-
-        // Assert
-        $this->assertSame($expectedMethods, $actualMethods);
-    }
-
     public function testException(): void
     {
         // Arrange

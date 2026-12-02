@@ -30,7 +30,7 @@ class ErrorMethods
 
     public static function exception(): never
     {
-        $datetime = new DateTimeImmutable('now', new DateTimeZone('Pacific/Auckland'))->format('Y-m-d H:i:s');
+        $datetime = (new DateTimeImmutable('now', new DateTimeZone('Pacific/Auckland')))->format('Y-m-d H:i:s');
         throw new Exception("I am testing at " . $datetime);
     }
 
