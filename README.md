@@ -8,9 +8,35 @@
 [![Monthly Downloads](https://poser.pugx.org/sunnysideup/sentry-made-easy/d/monthly)](https://packagist.org/packages/sunnysideup/sentry-made-easy)
 
 
-## Documentation
+## TL;DR
 
- * [Developer Docs](docs/en/INDEX.md)
+### Getting Started
+
+1. Create a new Sentry project
+
+2. Set the DSN to the `SS_SENTRY_DSN` variable in the `.env` file
+
+   ```env
+   SS_SENTRY_DSN="https://your-key@your-host.ingest.sentry.io/your-project-id"
+   ```
+
+### Customisation
+
+- `SS_ENVIRONMENT_TYPE` sets the environment type (also used by SilverStripe)
+- `SS_SENTRY_ENVIRONMENT` overrides `SS_ENVIRONMENT_TYPE`, can be used to provide more granular environment type e.g. `production` or `staging`
+- `SS_SENTRY_RELEASE` sets the release tag
+- `SS_SENTRY_INCLUDE_SENSITIVE_DATA` allows logging the request body, the full SQL string and the command-line string if it is set to `true`
+
+If `SS_SENTRY_ENVIRONMENT` is not set and `SS_ENVIRONMENT_TYPE` is `test`, the environment type will be determined heuristically, which may not be accurate.
+
+### Examples
+
+```env
+SS_SENTRY_DSN="https://your-key@your-host.ingest.sentry.io/your-project-id"
+SS_SENTRY_ENVIRONMENT="production"
+SS_SENTRY_RELEASE="1.0.0"
+SS_SENTRY_INCLUDE_SENSITIVE_DATA="false"
+```
 
 
 ## Requirements
@@ -42,7 +68,7 @@ Just set the `SS_SENTRY_DSN` variable to your DSN in the `.env` file:
 SS_SENTRY_DSN="https://your-key@your-host.ingest.sentry.io/your-project-id"
 ```
 
-For more information, see [the document](docs/en/INDEX.md).
+For more information, see the [TL;DR](#tldr) section above.
 
 ## Contributing
 
