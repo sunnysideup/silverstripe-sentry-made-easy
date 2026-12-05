@@ -56,9 +56,9 @@ class ErrorMethodsTest extends TestCase
         try {
             ErrorMethods::typeWarning();
             $this->fail('TypeError expected.');
-        } catch (TypeError $exception) {
+        } catch (TypeError $typeError) {
             // Assert
-            $this->assertStringContainsString($expectedMessageFragment, $exception->getMessage());
+            $this->assertStringContainsString($expectedMessageFragment, $typeError->getMessage());
         }
     }
 
@@ -71,9 +71,9 @@ class ErrorMethodsTest extends TestCase
         try {
             ErrorMethods::typeError();
             $this->fail('TypeError expected.');
-        } catch (TypeError $exception) {
+        } catch (TypeError $typeError) {
             // Assert
-            $this->assertStringContainsString($expectedMessageFragment, $exception->getMessage());
+            $this->assertStringContainsString($expectedMessageFragment, $typeError->getMessage());
         }
     }
 
