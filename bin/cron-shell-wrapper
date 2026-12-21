@@ -1,0 +1,112 @@
+#!/bin/bash
+
+# $1 is always "-c"
+# $2 is the command
+dash_c="$1"
+cmd="$2"
+
+# read and parse SS_SENTRY_DSN
+# assume this script is located in [project_root]/vendor/sunnysideup/sentry-made-easy/bin
+dir="${0%/*}/../../../.."
+# sourcing .env could be risky as cron might run as higher privileges
+source <(grep -E '^\s*SS_SENTRY_DSN=' "$dir/.env" | sed 's/^[[:space:]]*/export /')
+if [[ "${SS_SENTRY_DSN:-}" =~ ^(https?)://([^@]+)@([^/]+)/([0-9]+)$ ]]; then
+  sentry_public_key="${BASH_REMATCH[2]}"
+  sentry_project_id="${BASH_REMATCH[4]}"
+  sentry_ingest_domain="${BASH_REMATCH[1]}://${BASH_REMATCH[3]}"
+fi
+unset SS_SENTRY_DSN
+
+# check-in id requires uuid without dashes
+read -r cron_check_in_id < /proc/sys/kernel/random/uuid
+cron_check_in_id="${cron_check_in_id//-/}"
+
+# read and validate SLUG
+cron_slug=''
+slug_pat="^[[:space:]]*SLUG=([A-Za-z0-9_-]+|\"[A-Za-z0-9_-]+\"|'[A-Za-z0-9_-]+')[[:space:]]+"
+if [[ "$cmd" =~ $slug_pat ]]; then
+  cron_slug="${BASH_REMATCH[1]}"
+  cmd="${cmd:${#BASH_REMATCH[0]}}"
+  cron_slug="${cron_slug#\"}"
+  cron_slug="${cron_slug%\"}"
+  cron_slug="${cron_slug#\'}"
+  cron_slug="${cron_slug%\'}"
+fi
+unset SLUG
+
+# craft cron url
+if [[ -n "$cron_slug" && -n "$sentry_ingest_domain" && -n "$sentry_project_id" && -n "$sentry_public_key" && -n "$cron_check_in_id" ]]; then
+  cron_url="${sentry_ingest_domain}/api/${sentry_project_id}/cron/${cron_slug}/${sentry_public_key}/?check_in_id=${cron_check_in_id}"
+fi
+
+# time to display sentry cron url if it's not invoked by cron
+if [[ $# -ne 2 || "$dash_c" != "-c" ]]; then
+  echo 'This script is expected to be invoked by cron'
+  if [[ -n "$cron_url" ]]; then
+    echo "Cron URL: $cron_url"
+  else
+    echo 'ERROR: SLUG and SS_SENTRY_DSN must be set and valid'
+    echo ''
+    echo 'Example crontab:'
+    echo 'SHELL=/path/to/cron-shell-wrapper'
+    echo '* * * * * SLUG=your_slug /path/to/command'
+  fi
+  exit 1
+fi
+
+# create temporary log files
+cron_log_dir="$dir/.cron-logs"
+original_umask=$(umask)
+umask 077
+mkdir -p "$cron_log_dir" || true
+cron_stdout=$(mktemp "$cron_log_dir/cron-${cron_slug}-stdout-XXXXXXXXXX.log") || cron_stdout=/dev/null
+cron_stderr=$(mktemp "$cron_log_dir/cron-${cron_slug}-stderr-XXXXXXXXXX.log") || cron_stderr=/dev/null
+umask "$original_umask"
+
+notify_sentry() {
+  local now=$(date '+%Y-%m-%d %H:%M:%S')
+  local slug="${cron_slug:-?}"
+  local status=$1
+  echo "==== Cron $slug $status at $now ====" >> "$cron_stdout"
+  echo "" >> "$cron_stdout"
+  echo "==== Cron $slug $status at $now ====" >> "$cron_stderr"
+  echo "" >> "$cron_stderr"
+  if [[ -n "$cron_url" ]]; then
+    curl -fsS --connect-timeout 5 --max-time 10 "${cron_url}&status=${status}" >> "$cron_stdout" 2>> "$cron_stderr"
+  fi
+}
+
+prune_logs() {
+  local pattern="$1"
+  local files f
+  files=$(find "$cron_log_dir" -maxdepth 1 -type f -user "$(id -un)" -name "$pattern" -printf '%T@ %p\n' |
+    sort -nr |
+    tail -n +6 |
+    cut -d ' ' -f 2-
+  )
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    rm -f -- "$f"
+  done <<< "$files"
+}
+
+# notify Sentry about a starting job
+notify_sentry in_progress
+
+# run the job
+/bin/bash -c "$cmd" >> "$cron_stdout" 2>> "$cron_stderr"
+status=$?
+
+# notify Sentry about the job result
+if [[ $status -eq 0 ]]; then
+  notify_sentry ok
+else
+  notify_sentry error
+fi
+
+# keep only the 5 most recent logs
+prune_logs "cron-${cron_slug}-stdout-??????????.log"
+prune_logs "cron-${cron_slug}-stderr-??????????.log"
+
+# propagate the exit status to cron
+exit $status
